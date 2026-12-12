@@ -4,9 +4,9 @@
 
 Audit a public ORCID record against the works attributed to its author in OpenAlex. The package reads records and leaves both profiles unchanged.
 
-## Instalasi
+## Installation
 
-Gunakan R 4.1 atau lebih baru. Untuk memasang versi pengembangan dari GitHub, jalankan di R atau RStudio.
+Use R 4.1 or later. To install the development version from GitHub, run the following commands in R or RStudio.
 
 ```r
 install.packages("remotes")
@@ -14,7 +14,7 @@ remotes::install_github("kukodustudio/kukoduScholar", upgrade = "never")
 library(kukoduScholar)
 ```
 
-Jika sudah memiliki arsip sumber hasil R CMD build, gunakan cara berikut.
+If you already have a source archive built with `R CMD build`, run the following commands and select the `.tar.gz` file when prompted.
 
 ```r
 install.packages("jsonlite")
@@ -22,9 +22,11 @@ install.packages(file.choose(), repos = NULL, type = "source")
 library(kukoduScholar)
 ```
 
-Pilih arsip dengan ekstensi `.tar.gz`. Untuk memasang dari salinan lokal repository, jalankan `R CMD INSTALL .` dari direktori proyek setelah memasang jsonlite.
+To install from a local clone, install `jsonlite` first, then run `R CMD INSTALL .` in the repository root.
 
-## Audit pertama
+## Run your first audit
+
+Enter your ORCID iD when prompted. The last line saves the comparison to `audit.csv` in your working directory.
 
 ```r
 library(kukoduScholar)
@@ -45,20 +47,25 @@ duplicate_publications(audit$comparison)
 write.csv(audit$comparison, "audit.csv", row.names = FALSE, na = "")
 ```
 
-## Membaca hasil
+## Interpret the results
 
-Setiap baris perbandingan berasal dari OpenAlex. Kolom orcid_put_code mengarah ke entri ORCID yang cocok, bila tersedia.
+Each row in `audit$comparison` represents one OpenAlex work. The `orcid_put_code` column lists the identifiers of any matching ORCID entries.
 
-| Status | Arti |
+| Status | Meaning |
 |---|---|
-| doi_match | DOI cocok dengan satu kelompok karya ORCID. |
-| title_only | Judul cocok setelah normalisasi. Minimal satu DOI tidak tersedia. |
-| year_conflict | Judul cocok, tetapi tahun berbeda dan DOI tidak dapat mengonfirmasi. |
-| doi_conflict | Judul cocok, tetapi kedua DOI berbeda. Periksa versi karya. |
-| multiple_titles / multiple_doi | Ada beberapa kandidat di ORCID. |
-| unmatched | DOI dan judul belum menemukan pasangan. Periksa identitas penulis sebelum memperbarui profil. |
+| `doi_match` | The DOI matches one ORCID work group. |
+| `title_only` | The titles match after normalization. At least one record lacks a usable DOI. |
+| `year_conflict` | The titles match, but the publication years differ. No DOI confirms the match. |
+| `doi_conflict` | The titles match, but the DOIs differ. Check whether the records describe different versions. |
+| `multiple_titles` | Several ORCID work groups share the normalized title. |
+| `multiple_doi` | Several ORCID work groups share the DOI. |
+| `unmatched` | Neither the DOI nor the normalized title matched an ORCID work group. |
 
-`missing_publications()` hanya mengembalikan unmatched. Judul terjemahan dan variasi ejaan dapat terlewat. `duplicate_publications()` menandai semua baris yang berbagi DOI atau judul dalam satu sumber. Tidak ada penghapusan otomatis. Klasifikasi jenis karya mengikuti ORCID. Satu kelompok karya memakai ringkasan pertama. Peer review dihitung per kelompok ulasan individual.
+`missing_publications()` returns only `unmatched` records. Verify authorship and check for translated titles or spelling variants before adding a work to ORCID.
+
+`duplicate_publications()` flags records within one source that share a DOI or normalized title. It keeps every flagged row for review.
+
+`publications()` uses the first summary in each ORCID work group and retains the ORCID work type. `peer_reviews()` returns one row per individual review group.
 
 ## Reproducibility
 
