@@ -1,0 +1,12 @@
+Package: kukoduScholar
+Type: Package
+Title: Audit Public Research Profiles with ORCID and OpenAlex
+Version: 0.1.0
+Authors@R: person("KUKODU Studio", role = c("aut", "cre"), email = "338979733+kukodustudio@users.noreply.github.com")
+Description: Read public ORCID records, compare works against OpenAlex by
+    DOI and normalized title, and flag potential duplicates for review.
+    JSON snapshots allow repeatable offline audits.
+License: file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: jsonlite, utils, stats

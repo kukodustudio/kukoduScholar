@@ -1,0 +1,10 @@
+library(kukoduScholar)
+id <- readline("Masukkan ORCID iD: ")
+profile <- get_orcid(id)
+print(profile)
+audit <- compare_openalex(profile)
+print(audit)
+print(missing_publications(audit))
+print(duplicate_publications(profile))
+# Simpan hanya jika diinginkan.
+# write.csv(audit$comparison, "audit.csv", row.names = FALSE, na = "")
