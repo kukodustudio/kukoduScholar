@@ -1,0 +1,8 @@
+.Renviron
+.Rhistory
+.RData
+.Rproj.user/
+*.csv
+*.json
+*.tar.gz
+*.Rcheck/
